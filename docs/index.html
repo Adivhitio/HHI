@@ -1,0 +1,292 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Здоровье 2.0 · Аудит курса</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f6fa;color:#18253b;font:15px/1.48 Arial,sans-serif;font-variant-numeric:tabular-nums}
+header{background:#172641;color:white}main,.wrap{width:min(1220px,94%);margin:auto;padding:18px 0}
+.row,.wrap,nav{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.apart{justify-content:space-between}
+strong{font-size:19px;letter-spacing:-.5px}header svg{vertical-align:middle;margin-right:10px}
+button,select{cursor:pointer;border:1px solid #d7deea;border-radius:9px;padding:10px 15px;font:600 14px Arial;color:inherit;background:white;max-width:100%}
+button:hover,select:hover{border-color:#4268e0;color:#2e54ce}header button{background:#283b5c;border-color:#465779}header button:hover{color:white;background:#40537a}
+.primary{background:#345de0;color:white;border:none}.primary:hover{background:#2044be;color:white}
+h1{font-size:32px;letter-spacing:-1px;margin:8px 0}h2{font-size:19px;margin:0 0 12px;letter-spacing:-.35px}p{margin:7px 0 12px}small,.sub{color:#596b82;font-size:13px}small{display:block}nav{border-bottom:1px solid #d7deea;margin:10px 0 20px;gap:24px}
+nav button{padding:13px 0;border:none;border-bottom:3px solid transparent;background:none;border-radius:0;color:#5b687f}
+nav [aria-pressed=true]{border-color:#315ade;color:#284ec7}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;margin-bottom:16px}
+section,article,details,dialog{background:white;border:1px solid #e0e6ee;border-radius:15px;padding:21px;min-width:0;box-shadow:0 2px 4px #20385604}
+section,details{margin-bottom:16px}summary{cursor:pointer;font-weight:bold}summary span{float:right}
+.value{font-size:35px;letter-spacing:-1.4px;font-weight:600;margin:7px 0}
+.tag{display:inline-block;font-size:12px;font-weight:600;padding:4px 9px;border-radius:7px;letter-spacing:0;vertical-align:middle}
+.good{background:#dcf6ef;color:#076756}.warn{background:#fff0ce;color:#874800}.bad{background:#ffebe7;color:#ad3429}.gray{background:#e9edf4;color:#52627b}
+.note{background:#eaf0ff;border-color:#d5dfff;display:grid;grid-template-columns:1fr 1fr;gap:28px}.note h2{margin:5px 0}.label{font-size:11px;letter-spacing:1.3px;font-weight:bold;text-transform:uppercase;color:#3457bd}
+.track{height:10px;border-radius:5px;background:#edf1f8;margin:6px 0 14px}.track div{height:100%;border-radius:5px;background:#6288ed}
+.scroll{overflow:auto}table{width:100%;border-spacing:3px;text-align:center;font-size:14px}th,td{padding:12px 7px;border-radius:6px}th{font-size:13px;color:#55657d;background:#f4f6fa}td:first-child{text-align:left;font-weight:bold;min-width:155px}td small{color:inherit;font-weight:400}
+dialog{width:min(510px,95%);color:inherit}dialog::backdrop{background:#16253980}#err{color:#af2736}#source{color:#c8d6ef;font-size:13px}
+li{margin:4px 0}ul{padding-left:18px;margin:5px 0}footer{padding-bottom:28px}g[data-i]{cursor:pointer}g[data-i]:hover rect{opacity:.7}
+@media(max-width:790px){.grid{grid-template-columns:1fr 1fr;gap:9px}.charts,.note{grid-template-columns:1fr}.note{gap:10px}article,section,details{padding:14px}nav{gap:14px}nav button{font-size:13px}.value{font-size:27px}.value span{display:block;width:fit-content}h1{font-size:26px}.wrap{gap:8px}select{width:100%}summary span{float:none}#source{display:block}}
+@media print{header button,nav,button{display:none}body{background:white;font-size:12px}.scroll{overflow:visible}table,th,td{font-size:10px;padding:3px}article,section,details{break-inside:avoid}*{print-color-adjust:exact}}
+</style>
+<header><div class="wrap apart"><div class="row"><strong><svg width="34" height="34" viewBox="0 0 34 34"><rect width="34" height="34" rx="10" fill="#5de0cb"/><path d="M4 18h7l4-10 5 18 3-8h7" fill="none" stroke="#172641" stroke-width="2.6" stroke-linejoin="round"/></svg>Здоровье 2.0</strong><span id="source"></span></div>
+<div class="row"><button id="data">Данные</button><button id="report">Скачать отчёт ↓</button></div></div></header>
+<main><div class="row apart"><h1>Аудит курса</h1><select id="slice" aria-label="Выбор среза"></select></div>
+<div id="base" class="sub"></div>
+<nav><button>Итоги курса</button><button>Модули</button><button>Сервис и среда</button></nav>
+<div id="view"></div><footer class="sub">Здоровье 2.0 · Системный аудит · Пороговые значения v1.0</footer></main>
+<dialog id="modal"><div class="row apart"><h2>Источник данных</h2><button id="close" aria-label="Закрыть">×</button></div>
+<p>Для пилота подготовьте JSON по примеру. В одном файле соберите срезы одного курса от ранних к поздним. Используйте агрегаты после закрытия окна наблюдения. Удалите имена, контакты и другие идентификаторы из комментариев.</p>
+<p>Файл обрабатывается в этой вкладке. При обновлении страницы вернутся демоданные.</p>
+<details><summary>Как заполнить файл</summary><p>Названия срезов должны быть уникальными. В каждом укажите версию, число зачисленных, финалистов, авторов попыток и защитившихся. NPS укажите в баллах. Если ответов нет, поставьте 0 в полях оценки и числа ответов.</p>
+<p>Для каждого модуля сумма прошедших, должников и двух категорий отсева равна числу начавших за вычетом пауз. В полях cnt укажите число ответивших с каждым сигналом. В loop_fail_users укажите число студентов с серией из трёх и более ошибок.</p>
+<p>В q4–q9 укажите проценты от 0 до 100. В top2_unique учитывайте уникальных респондентов курса. В csi_top2 и csi_bot2 внесите доли оценок 4–5 и 1–2 по модулю. Для MHI и CSI предполагается единая база ответивших. Флаги аномалий передаются готовыми.</p></details>
+<div class="row"><button id="example">Скачать пример</button><button id="load" class="primary">Выбрать JSON</button><input type="file" id="file" accept=".json" hidden></div>
+<p id="err" role="alert"></p><button id="reset">Вернуть демоданные</button></dialog>
+<script>
+'use strict';
+const demo =
+{"Срез 1 [Потоки 1–3, v1.0]": {"id": "Срез 1 (v1.0)", "version": "v1.0", "enrolled": 45, "finished": 31, "attempted_task": 23, "passed_task": 16, "nps": 64, "nps_respondents": 22, "anomaly_cohort": null, "u_resp": 38, "top2_unique": {"q4": 81.5, "q5": 84.0, "q6": 71.0, "q7": 89.5, "q8": 78.0, "q9": 91.0}, "modules": [{"num": 1, "name": "М1: Введение и архитектура", "started": 45, "paused": 1, "passed": 41, "lagging": 1, "dropped_official": 1, "dropped_inactive": 1, "mhi_resp": 40, "rushed_cnt": 5, "slow_cnt": 9, "frag_cnt": 3, "depl_cnt": 2, "loop_fail_users": 3, "cohort_outlier": false, "csi_top2": {"q4": 90.0, "q5": 92.5, "q6": 87.5, "q7": 92.5, "q8": 90.0, "q9": 95.0}, "csi_bot2": {"q4": 2.5, "q5": 2.5, "q6": 5.0, "q7": 2.5, "q8": 5.0, "q9": 0.0}, "comments": ["Для продолжающих специалистов первые уроки показались слишком простыми, хотелось бы сдать экстерном."]}, {"num": 2, "name": "М2: Проектирование БД и SQL", "started": 42, "paused": 2, "passed": 31, "lagging": 2, "dropped_official": 3, "dropped_inactive": 4, "mhi_resp": 30, "rushed_cnt": 7, "slow_cnt": 2, "frag_cnt": 8, "depl_cnt": 5, "loop_fail_users": 10, "cohort_outlier": false, "csi_top2": {"q4": 76.7, "q5": 83.3, "q6": 66.7, "q7": 90.0, "q8": 83.3, "q9": 90.0}, "csi_bot2": {"q4": 10.0, "q5": 6.7, "q6": 20.0, "q7": 3.3, "q8": 6.7, "q9": 3.3}, "comments": ["В домашнем задании используются конструкции JOIN и оконные функции, которых не было в лекции!", "Автотест в тренажере на 3-м шаге падает без понятного описания ошибки, просидел два вечера."]}, {"num": 3, "name": "М3: Асинхронность и интеграция API", "started": 33, "paused": 0, "passed": 26, "lagging": 3, "dropped_official": 1, "dropped_inactive": 3, "mhi_resp": 25, "rushed_cnt": 9, "slow_cnt": 1, "frag_cnt": 3, "depl_cnt": 6, "loop_fail_users": 4, "cohort_outlier": true, "csi_top2": {"q4": 80.0, "q5": 84.0, "q6": 76.0, "q7": 88.0, "q8": 72.0, "q9": 88.0}, "csi_bot2": {"q4": 8.0, "q5": 4.0, "q6": 12.0, "q7": 4.0, "q8": 16.0, "q9": 4.0}, "comments": ["Очень большой объем видео (почти 5 часов) и рутинной верстки шаблонов, физически не успеваю после работы.", "Проверку ДЗ ждал почти трое суток, хотя куратор ответил очень вежливо и подробно."]}, {"num": 4, "name": "М4: Деплой и подготовка к диплому", "started": 31, "paused": 0, "passed": 28, "lagging": 1, "dropped_official": 1, "dropped_inactive": 1, "mhi_resp": 27, "rushed_cnt": 6, "slow_cnt": 1, "frag_cnt": 3, "depl_cnt": 8, "loop_fail_users": 3, "cohort_outlier": false, "csi_top2": {"q4": 85.2, "q5": 88.9, "q6": 81.5, "q7": 88.9, "q8": 85.2, "q9": 92.6}, "csi_bot2": {"q4": 3.7, "q5": 3.7, "q6": 7.4, "q7": 3.7, "q8": 7.4, "q9": 3.7}, "comments": ["К четвертому модулю накопилась сильная усталость, перед защитой диплома не хватает буферной недели."]}]}, "Срез 2 [Потоки 4–6, v1.1]": {"id": "Срез 2 (v1.1)", "version": "v1.1", "enrolled": 48, "finished": 33, "attempted_task": 29, "passed_task": 23, "nps": 48, "nps_respondents": 24, "anomaly_cohort": "Потока #5", "u_resp": 42, "top2_unique": {"q4": 86.0, "q5": 88.0, "q6": 82.0, "q7": 84.5, "q8": 88.5, "q9": 90.0}, "modules": [{"num": 1, "name": "М1: Введение и архитектура", "started": 48, "paused": 1, "passed": 44, "lagging": 1, "dropped_official": 1, "dropped_inactive": 1, "mhi_resp": 43, "rushed_cnt": 5, "slow_cnt": 5, "frag_cnt": 3, "depl_cnt": 3, "loop_fail_users": 3, "cohort_outlier": false, "csi_top2": {"q4": 90.7, "q5": 93.0, "q6": 88.4, "q7": 93.0, "q8": 90.7, "q9": 93.0}, "csi_bot2": {"q4": 2.3, "q5": 2.3, "q6": 4.7, "q7": 2.3, "q8": 4.7, "q9": 2.3}, "comments": []}, {"num": 2, "name": "М2: Проектирование БД и SQL", "started": 45, "paused": 1, "passed": 38, "lagging": 2, "dropped_official": 2, "dropped_inactive": 2, "mhi_resp": 37, "rushed_cnt": 6, "slow_cnt": 2, "frag_cnt": 4, "depl_cnt": 4, "loop_fail_users": 5, "cohort_outlier": false, "csi_top2": {"q4": 86.5, "q5": 89.2, "q6": 83.8, "q7": 75.7, "q8": 89.2, "q9": 89.2}, "csi_bot2": {"q4": 5.4, "q5": 2.7, "q6": 8.1, "q7": 16.2, "q8": 5.4, "q9": 5.4}, "comments": ["Новый шаблон к ДЗ по SQL сильно помог, но приглашенный спикер на вебинаре в Потоке 5 путался в примерах."]}, {"num": 3, "name": "М3: Асинхронность и интеграция API", "started": 40, "paused": 1, "passed": 33, "lagging": 2, "dropped_official": 2, "dropped_inactive": 2, "mhi_resp": 32, "rushed_cnt": 9, "slow_cnt": 1, "frag_cnt": 3, "depl_cnt": 5, "loop_fail_users": 4, "cohort_outlier": false, "csi_top2": {"q4": 84.4, "q5": 87.5, "q6": 81.3, "q7": 87.5, "q8": 87.5, "q9": 90.6}, "csi_bot2": {"q4": 6.3, "q5": 3.1, "q6": 9.4, "q7": 6.3, "q8": 6.3, "q9": 3.1}, "comments": ["Материала всё ещё многовато для одной недели, приходилось сидеть в выходные."]}, {"num": 4, "name": "М4: Деплой и подготовка к диплому", "started": 35, "paused": 0, "passed": 29, "lagging": 1, "dropped_official": 2, "dropped_inactive": 3, "mhi_resp": 14, "rushed_cnt": 3, "slow_cnt": 1, "frag_cnt": 2, "depl_cnt": 3, "loop_fail_users": 3, "cohort_outlier": false, "csi_top2": {"q4": 85.7, "q5": 85.7, "q6": 78.6, "q7": 85.7, "q8": 85.7, "q9": 92.9}, "csi_bot2": {"q4": 7.1, "q5": 7.1, "q6": 7.1, "q7": 7.1, "q8": 7.1, "q9": 0.0}, "comments": []}]}, "Срез 3 [Потоки 7–9, v1.2]": {"id": "Срез 3 (v1.2)", "version": "v1.2", "enrolled": 52, "finished": 38, "attempted_task": 35, "passed_task": 31, "nps": 58, "nps_respondents": 28, "anomaly_cohort": null, "u_resp": 46, "top2_unique": {"q4": 89.2, "q5": 91.0, "q6": 87.5, "q7": 91.5, "q8": 92.0, "q9": 94.0}, "modules": [{"num": 1, "name": "М1: Введение и архитектура", "started": 52, "paused": 1, "passed": 48, "lagging": 1, "dropped_official": 1, "dropped_inactive": 1, "mhi_resp": 47, "rushed_cnt": 5, "slow_cnt": 4, "frag_cnt": 3, "depl_cnt": 3, "loop_fail_users": 3, "cohort_outlier": false, "csi_top2": {"q4": 91.5, "q5": 93.6, "q6": 89.4, "q7": 93.6, "q8": 91.5, "q9": 95.7}, "csi_bot2": {"q4": 2.1, "q5": 2.1, "q6": 4.3, "q7": 2.1, "q8": 4.3, "q9": 0.0}, "comments": ["Отличный старт, трек экстерната для опытных сэкономил кучу времени!"]}, {"num": 2, "name": "М2: Проектирование БД и SQL", "started": 49, "paused": 1, "passed": 43, "lagging": 2, "dropped_official": 1, "dropped_inactive": 2, "mhi_resp": 42, "rushed_cnt": 7, "slow_cnt": 3, "frag_cnt": 4, "depl_cnt": 4, "loop_fail_users": 4, "cohort_outlier": false, "csi_top2": {"q4": 88.1, "q5": 90.5, "q6": 88.1, "q7": 90.5, "q8": 92.9, "q9": 92.9}, "csi_bot2": {"q4": 4.8, "q5": 2.4, "q6": 4.8, "q7": 4.8, "q8": 2.4, "q9": 2.4}, "comments": ["Разбор типового кейса перед ДЗ снял все вопросы по сложным запросам."]}, {"num": 3, "name": "М3: Асинхронность и интеграция API", "started": 45, "paused": 1, "passed": 40, "lagging": 1, "dropped_official": 1, "dropped_inactive": 2, "mhi_resp": 39, "rushed_cnt": 7, "slow_cnt": 2, "frag_cnt": 3, "depl_cnt": 5, "loop_fail_users": 4, "cohort_outlier": false, "csi_top2": {"q4": 89.7, "q5": 89.7, "q6": 87.2, "q7": 89.7, "q8": 92.3, "q9": 94.9}, "csi_bot2": {"q4": 2.6, "q5": 2.6, "q6": 5.1, "q7": 5.1, "q8": 2.6, "q9": 2.6}, "comments": []}, {"num": 4, "name": "М4: Деплой и подготовка к диплому", "started": 40, "paused": 0, "passed": 38, "lagging": 0, "dropped_official": 1, "dropped_inactive": 1, "mhi_resp": 37, "rushed_cnt": 6, "slow_cnt": 2, "frag_cnt": 3, "depl_cnt": 5, "loop_fail_users": 3, "cohort_outlier": false, "csi_top2": {"q4": 89.2, "q5": 91.9, "q6": 86.5, "q7": 91.9, "q8": 91.9, "q9": 94.6}, "csi_bot2": {"q4": 2.7, "q5": 2.7, "q6": 5.4, "q7": 2.7, "q8": 2.7, "q9": 0.0}, "comments": ["Все структурно и прозрачно, рубрикатор дипломного проекта понятен заранее."]}]}, "Срез 4 [Поток 10, v1.2 — в наборе]": {"id": "Срез 4 (набор)", "version": "v1.2", "enrolled": 18, "finished": 14, "attempted_task": 12, "passed_task": 11, "nps": 60, "nps_respondents": 10, "anomaly_cohort": null, "u_resp": 15, "top2_unique": {"q4": 88.0, "q5": 90.0, "q6": 86.0, "q7": 90.0, "q8": 90.0, "q9": 92.0}, "modules": []}};
+const questions=['Теория','Актуальность','Задания','Спикеры','Скорость','Эмпатия'];
+const keys=questions.map((_,i)=>'q'+(i+4));
+const percent=(n,d)=>d?100*n/d:null;
+const enough=(n,d)=>n>=15 && n*2>=d;
+const zone=(x,g,y)=>x==null?'gray':x>=g?'good':x>=y?'warn':'bad';
+const risk=(x,y,r=Infinity)=>x==null?'gray':x>r?'bad':x>y?'warn':'good';
+const fmt=x=>x==null?'—':x.toFixed(1).replace('.',',')+'%';
+function validate(data){
+ let location='Файл';
+ function check(ok,key){if(!ok)throw Error(location+' — проверьте '+key)}
+ const obj=x=>x && typeof x==='object'&&!Array.isArray(x);
+ const str=x=>typeof x==='string' && x.trim().length>0;
+ function count(o,key,max=1e8){check(Number.isSafeInteger(o[key])&&o[key]>=0&&o[key]<=max,key)}
+ function scores(o,key){
+   for(const k of keys)check(Number.isFinite(o[key]?.[k])&&o[key][k]>=0&&o[key][k]<=100,key+'.'+k)
+ }
+ check(obj(data)&&Object.keys(data).length>0&&Object.keys(data).length<=100,'число срезов (1–100)');
+ for(const [label,s] of Object.entries(data)){
+  location='Срез «'+label+'»';
+  check(str(label)&&obj(s)&&str(s.version),'название и version');
+  count(s,'enrolled');check(s.enrolled>0,'enrolled');
+  count(s,'finished',s.enrolled);count(s,'attempted_task',s.finished);count(s,'passed_task',s.attempted_task);
+  count(s,'nps_respondents',s.finished);count(s,'u_resp',s.enrolled);
+  check(Number.isInteger(s.nps)&&Math.abs(s.nps)<=100,'nps');
+  check(s.anomaly_cohort==null||str(s.anomaly_cohort),'anomaly_cohort');
+  scores(s,'top2_unique');
+  check(Array.isArray(s.modules)&&s.modules.length<=200,'modules');
+  for(const [i,m] of s.modules.entries()){
+   location=label+' / модуль '+(i+1);
+   check(obj(m)&&str(m.name)&&typeof m.cohort_outlier==='boolean','name и cohort_outlier');
+   count(m,'started',s.enrolled);count(m,'paused',m.started);
+   const n=m.started-m.paused;
+   for(const k of ['passed','lagging','dropped_official','dropped_inactive','loop_fail_users','mhi_resp'])count(m,k,n);
+   check(m.passed+m.lagging+m.dropped_official+m.dropped_inactive===n,'сумму статусов');
+   for(const k of ['frag_cnt','depl_cnt','rushed_cnt','slow_cnt'])count(m,k,m.mhi_resp);
+   scores(m,'csi_top2');scores(m,'csi_bot2');
+   for(const k of keys)check(m.csi_top2[k]+m.csi_bot2[k]<=100.00001,'сумму оценок '+k);
+   check(Array.isArray(m.comments)&&m.comments.every(x=>typeof x==='string'),'comments');
+  }
+ }
+ return data
+}
+function metrics(s){
+ const n=s.enrolled,f=s.finished,p=s.passed_task;
+ return {hi:percent(p,n),cr:percent(f,n),a:percent(p,f),valid:enough(s.nps_respondents,f)}
+}
+function diagnosis(s){
+ const {hi,cr,a,valid}=metrics(s),v=s.nps;
+ if(!s.finished)return ['Никто не дошёл до финала','Проверьте полноту выгрузки и отсев по модулям. Оценить сдачу проекта пока нельзя.'];
+ if(valid){
+  if(hi>=50&&cr>=65&&a>=75&&v>=50)return ['Курс сбалансирован','Сохраните эту версию для сравнения. Проверьте, повторится ли результат на следующих потоках.'];
+  if(cr>=65&&a<60&&v>=35)return v>60?
+   ['Высокая лояльность при низкой сдаче проекта','Сопоставьте критерии домашних заданий и защиты. Проверьте, где студент впервые работает без подсказок.']:
+   ['Доходимость скрывает потери на проекте','Выясните, почему часть финалистов не начинает проект. Сравните сложность проекта с последней самостоятельной практикой.'];
+  if(cr>=55&&a<60&&v<35)return ['Низкая сдача проекта и лояльность','Проверьте доступность критериев защиты и подготовку к проекту. Разберите отзывы финалистов.'];
+  if(cr<55&&a>=75&&v<50)return ['Высокая сдача при большом отсеве','Найдите модули с пиковым отсевом и проверьте, хватает ли времени на практику.'];
+  if(hi<30&&cr<55&&a<60&&v<35)return ['Системный риск для программы','До расширения набора проверьте входные требования, модули с потерями и критерии защиты.'];
+ }
+ const tasks=[];
+ if(cr<65)tasks.push('Проверьте модули с отсевом и долгами.');
+ if(a<75)tasks.push('Сопоставьте задания курса с требованиями проекта.');
+ if(!valid)tasks.push('Соберите больше ответов NPS.');
+ else if(v<50)tasks.push('Разберите оценки и отзывы по модулям.');
+ return ['Раздельная оценка показателей',tasks.join(' ')||'Проследите за выпуском с навыком в следующем срезе.']
+}
+const names=['Отсев','Долги','Петли ошибок','Спешка','Медленно','Разрыв теории и практики','Истощение'];
+function modules(s){
+ const list=s.modules.map(m=>{
+  const n=m.started-m.paused,r=m.mhi_resp,valid=enough(r,n);
+  const values=[percent(m.dropped_official+m.dropped_inactive,n),percent(m.lagging,n),percent(m.loop_fail_users,n),
+   ...[m.rushed_cnt,m.slow_cnt,m.frag_cnt,m.depl_cnt].map(x=>percent(x,r))];
+  return {m,n,r,valid,values}
+ });
+ const bases=list.filter(x=>x.n);
+ const mean=bases.reduce((a,x)=>a+x.values[0],0)/(bases.length||1);
+ for(const x of list){
+  const [d,l,e,h,w,f,t]=x.values;
+  x.colors=[d-mean>10?'bad':risk(d,10,15),risk(l,20),risk(e,15,20),risk(h,25,30),risk(w,20),risk(f,15,20),risk(t,25,25)];
+  if(!x.valid)x.colors.fill('gray',3);
+  x.level=['bad','warn','gray','good'].find(c=>x.colors.includes(c));
+  const tasks=[];
+  if(e>15||x.valid&&f>15)tasks.push('Сопоставьте типичные ошибки в задании с примерами из урока. Добавьте разбор недостающего шага.');
+  if(x.valid&&h>25)tasks.push('Сверьте время выполнения с планом недели и распределите нагрузку.');
+  if(x.valid&&t>25)tasks.push('Проверьте накопление нагрузки за несколько модулей и предусмотрите время на восстановление.');
+  if(x.valid&&w>20)tasks.push('Предложите усложнённую практику тем, кто идёт быстрее.');
+  if(x.colors[0]==='bad'||d>10||l>20)tasks.push('Разберите причины ухода и просрочек. Сверьте даты сдачи и доступность поддержки.');
+  x.tasks=tasks;
+ }
+ return list
+}
+function serviceTips(list){
+ const tips=['Методистам стоит сопоставить жалобы на объяснения с материалами уроков.',
+ 'Авторам стоит сверить примеры с актуальными рабочими задачами.',
+ 'Проверьте условия заданий и критерии приёмки по комментариям студентов.',
+ 'Команде экспертов стоит просмотреть запись занятия и проверить темп и ответы на вопросы.',
+ 'Сопоставьте фактическую скорость ответа с обещанными сроками поддержки.',
+ 'Проверьте тон переписки и комментариев к работам.'];
+ return keys.flatMap((k,j)=>{
+  const hit=list.filter(x=>x.valid&&(x.m.csi_top2[k]<(j<3?75:80)||x.m.csi_bot2[k]>15));
+  return hit.length?[questions[j]+' · '+hit.map(x=>x.m.name).join(', ')+'. '+tips[j]]:[]
+ })
+}
+const $=id=>document.getElementById(id);
+const esc=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
+const labels={good:'В норме',warn:'Внимание',bad:'Высокий риск',gray:'Мало данных'};
+const tag=(c,t=labels[c])=>`<span class="tag ${c}">${t}</span>`;
+const card=(name,value,c,sub)=>`<article><b>${name}</b><div class="value">${value} ${tag(c)}</div><small>${sub}</small></article>`;
+const bar=(title,n,total,color)=>`<div class="row apart"><span>${title}</span><b>${n} · ${fmt(percent(n,total))}</b></div><div class="track"><div style="width:${percent(n,total)}%;background:${color}"></div></div>`;
+let data=demo,current=0,page=0;
+function chart(){
+ const rows=Object.entries(data).map(([name,s],i)=>({name,i,...metrics(s),s})).filter(x=>x.s.enrolled>=30);
+ const width=Math.max(480,rows.length*125+50),step=(width-50)/rows.length;
+ const X=i=>45+step*(i+.5),Y=v=>200-1.8*v;
+ return `<h2>Динамика по срезам</h2><small><b style="color:#345ee2">■ Доходимость</b>　<b style="color:#078779">■ Сдача проекта</b>　<b style="color:#773db6">● Выпуск с навыком</b></small>
+ <div class="scroll"><svg viewBox="0 0 ${width} 245" style="width:100%;min-width:${rows.length*102+36}px" font-size="12" fill="#52617a">
+ ${[0,30,50,75,100].map(v=>`<text x="0" y="${Y(v)+4}">${v}%</text><path d="M40 ${Y(v)}H${width}" stroke="${[30,50].includes(v)?'#afa4ca':'#e3e9f1'}" stroke-dasharray="${[30,50].includes(v)?'5 4':'0'}"/>`).join('')}
+ ${rows.map(({i,s,cr,a,hi,name},j)=>`<g data-i="${i}" tabindex="0" role="button" aria-label="${esc(name).replaceAll('"','&quot;')}"><title>${esc(name)} · CR ${fmt(cr)} · A_task ${fmt(a)} · HI ${fmt(hi)}</title>
+ ${[cr,a].map((v,k)=>v==null?'':`<rect x="${X(j)-31+33*k}" y="${Y(v)}" width="29" height="${1.8*v}" rx="4" fill="${k?'#49c6b1':'#779afa'}"/>`).join('')}
+ <text x="${X(j)}" y="221" text-anchor="middle" font-weight="${i===current?700:400}" fill="${i===current?'#254fce':'#53647a'}">Срез ${i+1}</text>
+ <text x="${X(j)}" y="237" text-anchor="middle">${esc(s.version.slice(0,12))}</text></g>`).join('')}
+ <g pointer-events="none"><polyline points="${rows.map((r,i)=>X(i)+','+Y(r.hi)).join(' ')}" stroke="#7136ac" stroke-width="3" fill="none"/>
+ ${rows.map((r,i)=>`<circle cx="${X(i)}" cy="${Y(r.hi)}" r="5" fill="#7136ac" stroke="white" stroke-width="2"/><text text-anchor="middle" x="${X(i)}" y="${Y(r.hi)-10}" fill="#61259b" font-weight="bold" stroke="white" stroke-width="3" paint-order="stroke">${fmt(r.hi)}</text>`).join('')}</g></svg></div>
+ <small>Выберите столбец для перехода к срезу. Пунктир показывает пороги выпуска с навыком. Срезы до 30 человек исключены.</small>`
+}
+function overview(s){
+ const {hi,cr,a,valid}=metrics(s),n=s.enrolled,f=s.finished,p=s.passed_task,t=s.attempted_task;
+ const [title,action]=diagnosis(s);
+ const loss=f?`Из ${f} финалистов навык не подтвердили ${f-p} (${fmt(percent(f-p,f))}). Это ${fmt(percent(f-p,n))} всех зачисленных.`:'До финала никто не дошёл.';
+ return `<div class="grid">
+ ${card('Выпуск с навыком',fmt(hi),zone(hi,50,30),`HI_core · ${p} из ${n} зачисленных`)}
+ ${card('Доходимость',fmt(cr),zone(cr,65,55),`CR · до финала дошли ${f} из ${n}`)}
+ ${card('Сдача проекта',fmt(a),zone(a,75,60),`A_task · ${p} из ${f} финалистов${f<20?' · малая база':''}`)}
+ ${card('Лояльность',s.nps_respondents?(s.nps>0?'+':'')+s.nps:'—',valid?zone(s.nps,50,35):'gray',`NPS · ${s.nps_respondents} из ${f} ответили (${fmt(percent(s.nps_respondents,f))})`)}</div>
+ <section class="note"><div><div class="label">Что показывают данные</div><h2>${title}</h2>${loss} ${valid?'':'Для оценки NPS нужно 15 ответов и охват от 50%.'}</div>
+ <div><div class="label">Что проверить</div><p>${action}</p><button data-page="1">Разобрать модули →</button></div></section>
+ <div class="grid charts"><article><h2>Путь до защиты</h2>
+ ${['Зачислены','Дошли до финала','Отправили проект','Подтвердили навык'].map((v,i)=>bar(v,[n,f,t,p][i],n,['#bccbe4','#779afa','#49c6b1','#8554be'][i])).join('')}
+ <small>Доли от всех зачисленных</small>
+ ${f?`<p>Из финалистов не отправили работу <b>${f-t} (${fmt(percent(f-t,f))})</b>, не прошли по критериям <b>${t-p} (${fmt(percent(t-p,f))})</b>.</p>`:''}</article><article>${chart()}</article></div>
+ <details><summary>Как читать показатели</summary><p>Зелёная зона начинается с 50% для HI_core, 65% для CR, 75% для A_task и 50 баллов для NPS. Ниже 30%, 55%, 60% и 35 баллов соответственно начинается красная зона.</p>Если финалистов меньше 20, оценка сдачи предварительная. Срезы с разными версиями программы сравнивайте с учётом изменений состава и содержания.</details>`
+}
+const table=(cols,rows)=>`<div class="scroll"><table><thead><tr>${cols.map(c=>'<th>'+c+'</th>').join('')}</tr></thead><tbody>${rows.join('')}</tbody></table></div>`;
+const modName=x=>`${esc(x.m.name)}${x.m.cohort_outlier?' · аномалия потока':''}${x.n<15?' · малая база':''}`;
+function learning(s,list){
+ return `<section><h2>Карта прохождения модулей</h2>
+ ${table(['Модуль',...names,'Опрос'],list.map(x=>`<tr><td>${modName(x)}<small>Активны ${x.n} · прошли ${x.m.passed}</small></td>${x.values.map((v,i)=>`<td class="${x.colors[i]}">${fmt(v)}</td>`).join('')}<td>${x.r}/${x.n}<small>${fmt(percent(x.r,x.n))}</small></td></tr>`))}
+ <p class="sub">Отсев, долги и серии из трёх ошибок рассчитаны от активных студентов. Остальные сигналы получены из опроса. Серые ячейки исключены из диагностики при числе ответов менее 15 или охвате ниже 50%.</p></section>
+ <section><h2>Удержание по модулям</h2><p class="sub">Доля начавших модуль от всех зачисленных. Ориентир выпуска курса — 65%.</p>
+ ${list.map(x=>bar(esc(x.m.name),x.m.started,s.enrolled,'#6389eb')).join('')}</section>
+ <h2>Выводы и рекомендации</h2>
+ ${list.map(x=>`<details ${x.tasks.length?'open':''}><summary>${modName(x)} ${tag(x.level)}</summary>
+ <p>На паузе ${x.m.paused}, ушли официально ${x.m.dropped_official}, по неактивности ${x.m.dropped_inactive}, с долгами ${x.m.lagging}.</p>
+ ${x.n<15?'<p>Оценка предварительная. В модуле меньше 15 активных студентов.</p>':''}
+ ${x.valid?'':'<p>Мало ответов. Учитываем только данные LMS.</p>'}
+ <b>${names.map((v,i)=>['bad','warn'].includes(x.colors[i])?v+' '+fmt(x.values[i]):'').filter(Boolean).join(' · ')||'По доступным данным превышений нет'}</b>
+ <ul>${x.tasks.map(t=>'<li>'+t+'</li>').join('')}</ul></details>`).join('')}`
+}
+function service(s,list){
+ const q=s.top2_unique;
+ const rows=list.map(({m,r,n,valid},i)=>`<tr><td>${modName(list[i])}</td>${keys.map((k,j)=>{
+  const a=m.csi_top2[k],b=m.csi_bot2[k],prev=list[i-1],diff=valid&&prev?.valid?prev.m.csi_top2[k]-a:0;
+  const c=!valid?'gray':b>15?'bad':j<3?zone(a,85,75):zone(a,88,80);
+  return `<td class="${c}">${r?fmt(a):'—'}<small>${r?fmt(b):'—'}</small>${diff>=15?'↓ '+diff.toFixed(1)+' п.п.':''}</td>`
+ }).join('')}<td>${r}/${n}<small>${fmt(percent(r,n))}</small></td></tr>`);
+ return `<div class="grid">${['Контент и задания','Преподаватели','Сопровождение'].map((v,i)=>{
+ const a=[(q.q4+q.q5+q.q6)/3,q.q7,(q.q8+q.q9)/2][i];
+ return card(v,s.u_resp?fmt(a):'—',s.u_resp<15?'gray':i?zone(a,88,80):zone(a,85,75),`Ответили ${s.u_resp} из ${s.enrolled} · ${fmt(percent(s.u_resp,s.enrolled))}`)
+ }).join('')}</div>
+ <section><h2>Оценки по модулям</h2><p class="sub">Верхнее число — доля оценок 4–5, нижнее — доля оценок 1–2. Стрелка отмечает падение на 15 п.п. и более.</p>
+ ${table(['Модуль',...questions,'Опрос'],rows)}
+ <p class="sub">Проверьте комментарии к красным ячейкам. В них доля высоких оценок ниже 75% для контента или 80% для остальных вопросов либо доля низких оценок выше 15%. Серым отмечены модули с недостаточным охватом или числом ответов.</p><ul>${serviceTips(list).map(t=>'<li>'+esc(t)+'</li>').join('')}</ul></section>
+ <section><div class="row apart"><h2>Комментарии студентов</h2><select id="filter" aria-label="Фильтр комментариев"><option value="-1">Все модули</option>${list.map(({m},i)=>`<option value="${i}">${esc(m.name)}</option>`).join('')}</select></div><div id="comments"></div></section>`
+}
+function render(){
+ const s=Object.values(data)[current],list=modules(s);
+ $('source').textContent=data===demo?'Синтетические данные':'Локальный файл';
+ $('slice').selectedIndex=current;
+ $('base').textContent=`Версия ${s.version}  ·  Зачислено ${s.enrolled}  ·  ${s.enrolled>=30?'Выборки достаточно':'Идёт набор'}${s.anomaly_cohort?'  ·  Локальная аномалия '+s.anomaly_cohort:''}`;
+ document.querySelectorAll('nav button').forEach((b,i)=>b.setAttribute('aria-pressed',i===page));
+ $('view').innerHTML=s.enrolled<30?`<section><h2>Идёт накопление выборки</h2>Собрано ${s.enrolled} из 30. Для диагностики нужно ещё ${30-s.enrolled} чел.</section>`:
+ page===0?overview(s):!list.length?'<section>Данные модулей отсутствуют.</section>':page===1?learning(s,list):service(s,list);
+ if($('filter')){
+  $('filter').onchange=()=>{
+   const selected=Number($('filter').value);
+   $('comments').innerHTML=list.flatMap(({m},i)=>selected<0||selected===i?m.comments.map(t=>`<p><small>${esc(m.name)}</small>${esc(t)}</p>`):[]).join('')||'<p>Комментариев нет.</p>'
+  };
+  $('filter').onchange()
+ }
+ document.querySelectorAll('[data-i]').forEach(g=>{
+  g.onclick=()=>{current=Number(g.dataset.i);render()};
+  g.onkeydown=e=>{if(e.key==='Enter')g.onclick()}
+ });
+ document.querySelectorAll('[data-page]').forEach(b=>b.onclick=()=>{page=Number(b.dataset.page);render()})
+}
+function start(input){
+ data=validate(input);page=0;current=0;
+ $('slice').replaceChildren(...Object.keys(data).map((k,i)=>new Option(k,i)));
+ render();$('modal').close()
+}
+function save(name,body){
+ const a=document.createElement('a');
+ a.href=URL.createObjectURL(new Blob([body],{type:name.endsWith('.json')?'application/json':'text/plain;charset=utf-8'}));
+ a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)
+}
+$('report').onclick=()=>{
+ const s=Object.values(data)[current],f=s.finished;
+ const lines=['Здоровье 2.0 · '+$('source').textContent,Object.keys(data)[current],$('base').textContent];
+ if(s.enrolled<30)lines.push('Недостаточно данных для диагностики.');
+ else {
+  const list=modules(s),{hi,cr,a,valid}=metrics(s);
+  lines.push('ИТОГИ КУРСА',...diagnosis(s),`Выпуск с навыком ${fmt(hi)} · Доходимость ${fmt(cr)} · Сдача проекта ${fmt(a)}${f<20?' (малая база)':''}`,
+  `Не отправили проект ${f-s.attempted_task} · Не прошли по критериям ${s.attempted_task-s.passed_task}`,
+  `NPS ${valid?s.nps:'мало данных'} · Ответили ${s.nps_respondents} из ${f}`,'МОДУЛИ');
+  for(const x of list){
+   lines.push(x.m.name+' · '+labels[x.level]+(x.n<15?' · малая база':'')+(x.m.cohort_outlier?' · аномалия потока':''),
+    `Активны ${x.n} · Ответили ${x.r}`,
+    x.values.map((v,i)=>names[i]+' '+(x.colors[i]==='gray'?'мало данных':fmt(v))).join(' · '),...x.tasks)
+  }
+  lines.push('СЕРВИС И СРЕДА · доля оценок 4–5');
+  const q=s.top2_unique;
+  lines.push(s.u_resp<15?'Мало ответов':`Контент ${fmt((q.q4+q.q5+q.q6)/3)} · Преподаватели ${fmt(q.q7)} · Сопровождение ${fmt((q.q8+q.q9)/2)}`);
+  for(const x of list)lines.push(x.m.name+' · '+(x.valid?keys.map((k,j)=>questions[j]+' '+fmt(x.m.csi_top2[k])).join(' · '):'мало ответов'));
+  lines.push(...serviceTips(list))
+ }
+ save('HHI-report.txt',lines.join('\n\n'))
+};
+$('slice').onchange=e=>{current=e.target.selectedIndex;render()};
+document.querySelectorAll('nav button').forEach((b,i)=>b.onclick=()=>{page=i;render()});
+$('data').onclick=()=>{$('err').textContent='';$('modal').showModal()};
+$('close').onclick=()=>$('modal').close();
+$('reset').onclick=()=>start(demo);
+$('example').onclick=()=>save('HHI-example.json',JSON.stringify(demo,null,2));
+$('load').onclick=()=>$('file').click();
+$('file').onchange=async e=>{
+ const file=e.target.files[0];e.target.value='';
+ if(!file)return;
+ try{
+  if(file.size>5000000)throw Error('Максимальный размер файла 5 МБ.');
+  const input=JSON.parse(await file.text());
+  start(input)
+ }catch(err){$('err').textContent=err instanceof SyntaxError?'Ошибка формата JSON. Сверьте файл с примером.':err.message}
+};
+start(demo);
+</script></html>
